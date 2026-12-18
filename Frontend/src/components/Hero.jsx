@@ -1,8 +1,44 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FaDownload } from "react-icons/fa";
+
+const HERO_ROLES = [
+  "Mechatronics Engineer",
+  "ROS 2 & Autonomous Systems",
+  "Robotics & Physical AI",
+];
 
 function Hero() {
   const [imgError, setImgError] = useState(false);
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [displayedRole, setDisplayedRole] = useState(HERO_ROLES[0]);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const currentFull = HERO_ROLES[roleIndex];
+    let timeoutId;
+
+    if (!isDeleting && displayedRole === currentFull) {
+      timeoutId = setTimeout(() => setIsDeleting(true), 2400);
+    } else if (isDeleting && displayedRole === "") {
+      setIsDeleting(false);
+      setRoleIndex((prev) => (prev + 1) % HERO_ROLES.length);
+    } else {
+      const speed = isDeleting ? 32 : 58;
+      timeoutId = setTimeout(() => {
+        const nextLength = displayedRole.length + (isDeleting ? -1 : 1);
+        setDisplayedRole(currentFull.slice(0, nextLength));
+      }, speed);
+    }
+
+    return () => clearTimeout(timeoutId);
+  }, [displayedRole, isDeleting, roleIndex]);
 
   return (
     <section className="hero" id="hero">
@@ -10,12 +46,17 @@ function Hero() {
         <div className="hero-content">
           <div className="hero-greeting">
             <span className="line"></span>
-            Hello, I'm
+            <span className="hero-greeting-text">Hello, I'm</span>
           </div>
           <h1 className="hero-name">
-            <span className="gradient-text">Atharv</span>
+            <span className="gradient-text" data-text="Atharv">
+              Atharv
+            </span>
           </h1>
-          <p className="hero-tagline">Mechatronics Engineer</p>
+          <p className="hero-tagline" aria-live="polite">
+            <span className="hero-tagline-text">{displayedRole}</span>
+            <span className="hero-cursor" aria-hidden="true"></span>
+          </p>
           <p className="hero-description">
             Turning algorithms into autonomous reality.
           </p>
@@ -51,6 +92,8 @@ function Hero() {
           </div>
         </div>
         <div className="hero-image-wrapper">
+          <div className="hero-orbit-ring" aria-hidden="true"></div>
+          <div className="hero-orbit-ring hero-orbit-ring-2" aria-hidden="true"></div>
           <div className="hero-image-circle">
             {!imgError ? (
               <img

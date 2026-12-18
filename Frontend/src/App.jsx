@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import Preloader from "./components/Preloader";
 import Navigation from "./components/Navigation";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -47,39 +48,143 @@ function Starfield() {
     );
 }
 
-function App() {
-    const [isLoaded, setIsLoaded] = useState(false);
-
-    useEffect(() => {
-        setIsLoaded(true);
-    }, []);
+function ShootingStars() {
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const count = isMobile ? 2 : 3;
+    const meteors = useMemo(
+        () =>
+            Array.from({ length: count }).map((_, i) => ({
+                top: `${(8 + ((i * 21) % 45)).toFixed(1)}%`,
+                left: `${(24 + ((i * 29) % 68)).toFixed(1)}%`,
+                delay: `${(i * 3.1 + Math.random() * 1.5).toFixed(2)}s`,
+                duration: `${(6.5 + i * 1.4 + Math.random() * 1.0).toFixed(2)}s`,
+                length: `${Math.round(125 + (i % 3) * 24)}px`,
+                isGold: i % 2 === 0,
+            })),
+        [count]
+    );
 
     return (
-        <div className={`app ${isLoaded ? "loaded" : ""}`}>
-            {/* Ambient background orbs + starfield */}
-            <div className="ambient-bg">
-                <div className="orb orb-1"></div>
-                <div className="orb orb-2"></div>
-                <div className="orb orb-3"></div>
-
-                {/* Starfield: positions generated once per app load */}
-                <Starfield />
-            </div>
-
-            <Navigation />
-            <main>
-                <Hero />
-                <About />
-                <Skills />
-                <Experience />
-                <AchievementsEvents />
-                <Projects />
-                <Education />
-                <Testimonials />
-                <Contact />
-            </main>
-            <Footer />
+        <div className="shooting-stars" aria-hidden="true">
+            {meteors.map((m, i) => (
+                <span
+                    key={i}
+                    className={`shooting-star ${m.isGold ? "shooting-star--gold" : ""}`}
+                    style={{
+                        top: m.top,
+                        left: m.left,
+                        width: m.length,
+                        animationDelay: m.delay,
+                        animationDuration: m.duration,
+                    }}
+                />
+            ))}
         </div>
+    );
+}
+
+function App() {
+    const [assetsReady, setAssetsReady] = useState(false);
+    const [theme, setTheme] = useState(() => {
+        try {
+            const saved = localStorage.getItem("portfolio-theme");
+            return saved === "light" ? "light" : "dark";
+        } catch {
+            return "dark";
+        }
+    });
+
+    useEffect(() => {
+        document.documentElement.setAttribute("data-theme", theme);
+        try {
+            localStorage.setItem("portfolio-theme", theme);
+        } catch {}
+
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+            metaTheme.setAttribute("content", theme === "light" ? "#f7f6f2" : "#050608");
+        }
+    }, [theme]);
+
+    const toggleTheme = useCallback(() => {
+        setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    }, []);
+
+    const handlePreloadComplete = useCallback(() => {
+        setAssetsReady(true);
+    }, []);
+
+    useEffect(() => {
+        if (!assetsReady) return;
+
+        const targets = Array.from(document.querySelectorAll(".animate-in"));
+        if (!targets.length) return;
+
+        if (typeof IntersectionObserver === "undefined") {
+            targets.forEach((el) => el.classList.add("in-view"));
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("in-view");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+        );
+
+        targets.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.95) {
+                el.classList.add("in-view");
+            } else {
+                observer.observe(el);
+            }
+        });
+
+        return () => observer.disconnect();
+    }, [assetsReady]);
+
+    return (
+        <>
+            {!assetsReady && <Preloader onComplete={handlePreloadComplete} />}
+
+            <div className={`app ${assetsReady ? "loaded reveal-ready" : ""}`}>
+                {/* Ambient background orbs + precision grid + starfield + shooting stars */}
+                <div className="ambient-bg">
+                    <div className="ambient-grid" aria-hidden="true"></div>
+                    <div className="orb orb-1"></div>
+                    <div className="orb orb-2"></div>
+                    <div className="orb orb-3"></div>
+
+                    {/* Starfield & shooting stars: positions generated once per app load */}
+                    <Starfield />
+                    <ShootingStars />
+                </div>
+
+                {assetsReady && (
+                    <>
+                        <Navigation theme={theme} onToggleTheme={toggleTheme} />
+                        <main>
+                            <Hero />
+                            <About />
+                            <Skills />
+                            <Experience />
+                            <AchievementsEvents />
+                            <Projects />
+                            <Education />
+                            <Testimonials />
+                            <Contact />
+                        </main>
+                        <Footer />
+                    </>
+                )}
+            </div>
+        </>
     );
 }
 

@@ -1,12 +1,49 @@
 import React, { useState, useEffect } from "react";
+import { FaSun, FaMoon } from "react-icons/fa";
 
-function Navigation() {
+const NAV_ITEMS = [
+    { id: "about", label: "About" },
+    { id: "skills", label: "Skills" },
+    { id: "experience", label: "Experience" },
+    { id: "achievements-events", label: "Achievements" },
+    { id: "projects", label: "Projects" },
+    { id: "education", label: "Education" },
+    { id: "testimonials", label: "Testimonials" },
+    { id: "contact", label: "Contact" },
+];
+
+function Navigation({ theme = "dark", onToggleTheme }) {
     const [scrolled, setScrolled] = useState(false);
+    const [scrollProgress, setScrollProgress] = useState(0);
+    const [activeSection, setActiveSection] = useState("");
     const [menuOpen, setMenuOpen] = useState(false);
 
     useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 50);
-        window.addEventListener("scroll", handleScroll);
+        const handleScroll = () => {
+            const y = window.scrollY;
+            setScrolled(y > 50);
+
+            const docHeight =
+                document.documentElement.scrollHeight - window.innerHeight;
+            setScrollProgress(
+                docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0
+            );
+
+            let current = "";
+            for (const item of NAV_ITEMS) {
+                const section = document.getElementById(item.id);
+                if (section) {
+                    const rect = section.getBoundingClientRect();
+                    if (rect.top <= 160 && rect.bottom > 120) {
+                        current = item.id;
+                    }
+                }
+            }
+            setActiveSection(current);
+        };
+
+        handleScroll();
+        window.addEventListener("scroll", handleScroll, { passive: true });
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
@@ -43,32 +80,64 @@ function Navigation() {
 
     return (
         <nav className={`navbar ${scrolled ? "scrolled" : ""}`} id="navbar">
+            <div
+                className="nav-progress-bar"
+                style={{ width: `${scrollProgress}%` }}
+                aria-hidden="true"
+            />
             <div className="container">
                 <a href="#" className="nav-logo" onClick={handleLinkClick}>
                     &lt;Atharv Mudse/&gt;
                 </a>
                 <ul className={`nav-links ${menuOpen ? "open" : ""}`} id="nav-menu">
-                    <li><a href="#about" onClick={handleLinkClick}>About</a></li>
-                    <li><a href="#skills" onClick={handleLinkClick}>Skills</a></li>
-                    <li><a href="#experience" onClick={handleLinkClick}>Experience</a></li>
-                    <li><a href="#achievements-events" onClick={handleLinkClick}>Achievements</a></li>
-                    <li><a href="#projects" onClick={handleLinkClick}>Projects</a></li>
-                    <li><a href="#education" onClick={handleLinkClick}>Education</a></li>
-                    <li><a href="#testimonials" onClick={handleLinkClick}>Testimonials</a></li>
-                    <li><a href="#contact" onClick={handleLinkClick}>Contact</a></li>
+                    {NAV_ITEMS.map((item) => (
+                        <li key={item.id}>
+                            <a
+                                href={`#${item.id}`}
+                                className={activeSection === item.id ? "active" : ""}
+                                onClick={handleLinkClick}
+                            >
+                                {item.label}
+                            </a>
+                        </li>
+                    ))}
                 </ul>
-                <button
-                    className={`nav-toggle ${menuOpen ? "open" : ""}`}
-                    onClick={() => setMenuOpen(!menuOpen)}
-                    aria-label="Toggle navigation"
-                    aria-expanded={menuOpen}
-                    aria-controls="nav-menu"
-                    id="nav-toggle"
-                >
-                    <span className="bar bar-1"></span>
-                    <span className="bar bar-2"></span>
-                    <span className="bar bar-3"></span>
-                </button>
+                <div className="nav-controls">
+                    <button
+                        type="button"
+                        className="theme-toggle"
+                        onClick={onToggleTheme}
+                        aria-label={
+                            theme === "dark"
+                                ? "Switch to light mode"
+                                : "Switch to dark mode"
+                        }
+                        title={
+                            theme === "dark"
+                                ? "Switch to light mode"
+                                : "Switch to dark mode"
+                        }
+                        id="theme-toggle"
+                    >
+                        {theme === "dark" ? (
+                            <FaSun aria-hidden="true" />
+                        ) : (
+                            <FaMoon aria-hidden="true" />
+                        )}
+                    </button>
+                    <button
+                        className={`nav-toggle ${menuOpen ? "open" : ""}`}
+                        onClick={() => setMenuOpen(!menuOpen)}
+                        aria-label="Toggle navigation"
+                        aria-expanded={menuOpen}
+                        aria-controls="nav-menu"
+                        id="nav-toggle"
+                    >
+                        <span className="bar bar-1"></span>
+                        <span className="bar bar-2"></span>
+                        <span className="bar bar-3"></span>
+                    </button>
+                </div>
             </div>
             {/* Backdrop overlay for mobile menu */}
             <div

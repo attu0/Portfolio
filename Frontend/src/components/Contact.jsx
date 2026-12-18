@@ -54,13 +54,19 @@ function Contact() {
                         out — I'd love to hear from you.
                     </p>
 
-                    <div className="contact-info-item">
+                    <a
+                        href="https://mail.google.com/mail/?view=cm&fs=1&to=atharvmudse@gmail.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="contact-info-item contact-info-link"
+                        aria-label="Send email to atharvmudse@gmail.com via Gmail"
+                    >
                         <div className="contact-info-icon">📧</div>
                         <div className="contact-info-text">
                             <h4>Email</h4>
                             <p>atharvmudse@gmail.com</p>
                         </div>
-                    </div>
+                    </a>
 
                     <div className="contact-info-item">
                         <div className="contact-info-icon">📍</div>

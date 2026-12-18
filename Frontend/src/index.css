@@ -11,12 +11,16 @@
   --accent-primary: #f0f3fa;
   --accent-secondary: #b7bdca;
   --accent-tertiary: #777f8f;
+  --accent-gold: #f59e0b;
+  --accent-gold-light: #fcd34d;
+  --accent-gold-champagne: #fde68a;
   --accent-glow: rgba(199, 206, 220, 0.28);
+  --accent-gold-glow: rgba(245, 158, 11, 0.28);
 
   /* Gradient */
-  --gradient-primary: linear-gradient(135deg, #f8fbff, #b9c0cc);
-  --gradient-hero: linear-gradient(135deg, #ffffff 0%, #d7dce6 48%, #9ea6b6 100%);
-  --gradient-card: linear-gradient(145deg, rgba(248, 251, 255, 0.1), rgba(158, 166, 182, 0.06));
+  --gradient-primary: linear-gradient(135deg, #fffdf7 0%, #fde68a 45%, #f59e0b 100%);
+  --gradient-hero: linear-gradient(120deg, #ffffff 0%, #e5e7eb 28%, #fde68a 52%, #fbbf24 72%, #cbd5e1 100%);
+  --gradient-card: linear-gradient(145deg, rgba(253, 230, 138, 0.08), rgba(158, 166, 182, 0.05));
 
   /* Text colors */
   --text-primary: #eef2f7;
@@ -32,7 +36,7 @@
   --font-body: "Inter", sans-serif;
 
   /* Sizes */
-  --container-max: 1200px;
+  --container-max: 1120px;
   --nav-height: 72px;
   --border-radius: 16px;
   --border-radius-sm: 8px;
@@ -42,6 +46,35 @@
   --transition-fast: 0.2s var(--ease-out);
   --transition-medium: 0.4s var(--ease-out);
   --transition-slow: 0.6s var(--ease-out);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f7f6f2;
+  --bg-secondary: #eeece5;
+  --bg-tertiary: #e3dfd4;
+  --bg-glass: rgba(255, 255, 255, 0.72);
+  --bg-glass-hover: rgba(255, 255, 255, 0.94);
+
+  --accent-primary: #18181b;
+  --accent-secondary: #52525b;
+  --accent-tertiary: #71717a;
+  --accent-gold: #d97706;
+  --accent-gold-light: #b45309;
+  --accent-gold-champagne: #92400e;
+  --accent-glow: rgba(217, 119, 6, 0.18);
+  --accent-gold-glow: rgba(217, 119, 6, 0.24);
+
+  --gradient-primary: linear-gradient(135deg, #18181b 0%, #78350f 55%, #b45309 100%);
+  --gradient-hero: linear-gradient(120deg, #111827 0%, #374151 30%, #b45309 56%, #d97706 76%, #1f2937 100%);
+  --gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(245, 158, 11, 0.06));
+
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #6b7280;
+
+  --border-primary: rgba(17, 24, 39, 0.11);
+  --border-accent: rgba(180, 83, 9, 0.34);
 }
 
 /* Reset */
@@ -81,6 +114,15 @@ body {
   width: 100%;
   min-height: 100vh;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
+}
+
+:root[data-theme="light"] body {
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(217, 119, 6, 0.14) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 78% 30%, rgba(17, 24, 39, 0.08) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 38% 82%, rgba(217, 119, 6, 0.1) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.08), transparent 52%);
 }
 
 @media (max-width: 768px) {
@@ -135,8 +177,24 @@ textarea {
 }
 
 .section {
-  padding: 120px 0;
+  padding: clamp(68px, 7.5vw, 92px) 0;
   position: relative;
+}
+
+.section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(82%, 960px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), rgba(251, 191, 36, 0.34), rgba(255, 255, 255, 0.12), transparent);
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .section::before {
+  background: linear-gradient(90deg, transparent, rgba(17, 24, 39, 0.1), rgba(217, 119, 6, 0.38), rgba(17, 24, 39, 0.1), transparent);
 }
 
 .section-label {
@@ -145,13 +203,26 @@ textarea {
   font-weight: 500;
   letter-spacing: 4px;
   text-transform: uppercase;
-  color: var(--accent-primary);
+  color: var(--accent-gold-champagne);
   margin-bottom: 16px;
-  display: inline-block;
-  border: 1px solid var(--border-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.24);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(245, 158, 11, 0.05);
+  box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.12);
   padding: 8px 18px;
+}
+
+.section-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-gold-light);
+  box-shadow: 0 0 10px var(--accent-gold);
+  flex-shrink: 0;
 }
 
 .section-title {
@@ -220,6 +291,15 @@ textarea {
 
 .animate-in {
   animation: fadeInUp 0.8s var(--ease-out) both;
+}
+
+.reveal-ready .animate-in {
+  opacity: 0;
+  animation: none;
+}
+
+.reveal-ready .animate-in.in-view {
+  animation: fadeInUp 0.75s var(--ease-out) both;
 }
 
 /* ===== Scrollbar ===== */
