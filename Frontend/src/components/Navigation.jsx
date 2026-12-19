@@ -49,7 +49,7 @@ function Navigation({ theme = "dark", onToggleTheme }) {
 
     useEffect(() => {
         const handleResize = () => {
-            if (window.innerWidth > 768) {
+            if (window.innerWidth > 968) {
                 setMenuOpen(false);
             }
         };

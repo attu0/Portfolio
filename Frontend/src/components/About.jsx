@@ -255,7 +255,7 @@ function About() {
       <div className="container">
         <div className="about-stats animate-in">
           <div className="stat-card">
-            <div className="stat-number">9.4</div>
+            <div className="stat-number">9.10</div>
             <div className="stat-label">CGPA</div>
           </div>
           <div className="stat-card">

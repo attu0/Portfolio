@@ -10,7 +10,7 @@ const fallbackEducation = [
         endYear: "2027",
         description:
             "Studying Computer Science with a focus on software engineering and web technologies.",
-        CGPA: "9.4 / 10",
+        CGPA: "9.10 / 10",
     }
 ];
 
