@@ -1,6 +1,6 @@
 import React from "react";
 import { SiHuggingface } from "react-icons/si";
-import { FaXTwitter } from "react-icons/fa6";
+import { FaXTwitter, FaYoutube } from "react-icons/fa6";
 
 function Footer() {
     const year = new Date().getFullYear();
@@ -51,6 +51,16 @@ function Footer() {
                         id="footer-x"
                     >
                         <FaXTwitter size={19} aria-hidden="true" />
+                    </a>
+                    <a
+                        href="https://www.youtube.com/@AtharvMudse"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="YouTube (@AtharvMudse)"
+                        title="YouTube (@AtharvMudse)"
+                        id="footer-youtube"
+                    >
+                        <FaYoutube size={20} aria-hidden="true" />
                     </a>
                 </div>
             </div>
